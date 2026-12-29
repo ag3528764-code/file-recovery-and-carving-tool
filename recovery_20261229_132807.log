@@ -1,5 +1,0 @@
-2026-12-29 13:28:07,896 | INFO | starting scan of G:\
-2026-12-29 13:28:07,896 | INFO | looking for file types : ['jpg', 'pdf', 'zip', 'docx', 'png']
-2026-12-29 13:28:07,904 | WARNING | could not determine device size. using fallback size
-2026-12-29 13:28:07,904 | INFO | _format_size(device_size)
-2026-12-29 13:28:07,904 | ERROR | error accessing source : [Errno 2] No such file or directory: 'G:\\'

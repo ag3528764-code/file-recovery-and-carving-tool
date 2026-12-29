@@ -521,3 +521,10 @@ WebP	57 45 42 50	WEBP
 
 > The ideal approach depends on your technical expertise and how important the data is - Windows for simplicity and fewer false positives, Linux for thoroughness when you're willing to sort through more potential results.
 
+
+# challenge for next program development and improvement
+
+1. design a webpage with a new file type request add ons
+2. make this suitable for ~800+ signature
+3. design for encrypted data storage
+4. evaluate report for technically measure the effort of file recovery

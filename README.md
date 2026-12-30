@@ -547,4 +547,11 @@ Next, navigate to the directory containing your code, create a folder to store t
 
 $ sudo python3 file_recovery.py /dev/sdc /home/kali/Documents/Recovered/ --types pdf docx jpg png zip --deep-scan
 
+<<<<<<< HEAD:README
 Notice I specified my flash drive /dev/sdc and I also specified the directory to save the recovered files. In this run, we are attempting to recover docx, pdfs, jpg, and zips.
+=======
+Notice I specified my flash drive /dev/sdc and I also specified the directory to save the recovered files. In this run, we are attempting to recover docx, pdfs, jpg, and zips.
+
+
+
+>>>>>>> e5889102be7c0f958c62ea7b1858ccc6de42431d:README.md

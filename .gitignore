@@ -1,0 +1,9 @@
+.streamlit/secrets.toml
+requests.csv
+last_run.txt
+*.log
+*.img
+__pycache__/
+sample.anutest
+recovered/
+recover_files/

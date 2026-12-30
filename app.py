@@ -1,5 +1,5 @@
 """Web page for the file recovery tool.  Run on your computer:  python app.py"""
-import csv, os, re, smtplib, ssl, subprocess, sys
+import csv, io, os, re, shutil, smtplib, ssl, subprocess, sys, tempfile, time, zipfile
 from collections import deque
 from datetime import datetime
 from email.message import EmailMessage
@@ -124,15 +124,71 @@ def log_stats(folder):
     return stats, "Recovery Summary" in text
 
 
+DEMO_TYPES = ["jpg", "png", "gif", "pdf", "zip", "docx", "xlsx", "pptx"]
+DEMO_LIMIT_MB = 20
+
+
+def demo_scan(image, types):
+    """Online version: scan an uploaded image in a private temporary folder."""
+    for old in Path(tempfile.gettempdir()).glob("demo_*"):     # remove old visitors' files
+        if time.time() - old.stat().st_mtime > 3600:
+            shutil.rmtree(old, ignore_errors=True)
+    folder = Path(tempfile.mkdtemp(prefix="demo_"))
+    source = folder.with_name(folder.name + ".img")
+    source.write_bytes(image)
+    try:
+        ok = run_recovery([sys.executable, "-u", str(HERE / "recovery_tool.py"),
+                           str(source), str(folder), "-d", "--timeout", "2",
+                           "-t", *types], folder)
+    finally:
+        source.unlink(missing_ok=True)
+    return folder, ok
+
+
+def demo_recover():
+    st.title("Try file recovery")
+    st.info(f"Online demo: upload a test disk image (up to {DEMO_LIMIT_MB} MB). "
+            "It is processed on a public server, so don't upload private files. "
+            "To scan a real drive, download the project and run it on your computer.")
+    with st.container(border=True):
+        up = st.file_uploader("Disk image", type=["img", "dd", "raw", "bin"])
+        types = st.multiselect("File types", DEMO_TYPES, default=["jpg", "png", "pdf", "zip"])
+        start = st.button("Start recovery", type="primary")
+    if start:
+        if not up or not types:
+            st.error("Upload a disk image and choose at least one file type.")
+        elif up.size > DEMO_LIMIT_MB * 1024 * 1024:
+            st.error(f"The image is larger than {DEMO_LIMIT_MB} MB. Use a smaller one.")
+        else:
+            if old := st.session_state.get("folder"):
+                shutil.rmtree(old, ignore_errors=True)
+            folder, ok = demo_scan(up.getvalue(), types)
+            st.session_state["folder"] = str(folder)
+            if ok:
+                st.success(f"{len(collect(folder))} files recovered. Open Dashboard to see them.")
+    folder = st.session_state.get("folder")
+    if folder and Path(folder).is_dir():
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as z:
+            for p in Path(folder).rglob("*"):
+                if p.is_file() and p.suffix != ".log":
+                    z.write(p, p.relative_to(folder))
+        st.download_button("Download recovered files", buffer.getvalue(), "recovered.zip")
+
+
 def dashboard():
     st.title("Recovery dashboard")
-    if not LAST.exists() or not Path(LAST.read_text(encoding="utf-8")).is_dir():
+    # online, each visitor sees only their own run
+    saved = (LAST.read_text(encoding="utf-8") if LOCAL and LAST.exists()
+             else st.session_state.get("folder", ""))
+    if not saved or not Path(saved).is_dir():
         st.info("No results yet. Open Recover files and run a scan.")
         return
-    folder = Path(LAST.read_text(encoding="utf-8"))
+    folder = Path(saved)
     df = collect(folder)
     stats, complete = log_stats(folder)
-    st.caption(f"Last recovery: {folder}")
+    if LOCAL:
+        st.caption(f"Last recovery: {folder}")
     if not complete:
         st.warning("This scan did not finish, so some numbers are missing.")
 
@@ -273,8 +329,7 @@ def request_type():
 
 
 st.sidebar.header("File Recovery")
-pages = [st.Page(request_type, title="Request file type")]
-if LOCAL:
-    pages = [st.Page(dashboard, title="Dashboard", default=True),
-             st.Page(recover, title="Recover files"), *pages]
+pages = [st.Page(dashboard, title="Dashboard", default=True),
+         st.Page(recover if LOCAL else demo_recover, title="Recover files"),
+         st.Page(request_type, title="Request file type")]
 st.navigation(pages).run()

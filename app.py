@@ -36,9 +36,6 @@ st.markdown("""<style>
 [data-testid="stMetric"]{background:#1D2142;border-radius:10px;padding:14px 18px}
 [data-testid="stMetric"] *{color:#fff}
 h1{font-size:1.6rem} h3{font-size:1.05rem}
-/* hide Deploy, the three-dot menu and the running / Stop indicator */
-[data-testid="stAppDeployButton"],.stDeployButton,#MainMenu,
-[data-testid="stMainMenu"],[data-testid="stStatusWidget"]{display:none !important}
 </style>""", unsafe_allow_html=True)
 
 

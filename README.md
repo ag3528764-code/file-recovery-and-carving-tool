@@ -528,3 +528,26 @@ WebP	57 45 42 50	WEBP
 2. make this suitable for ~800+ signature
 3. design for encrypted data storage
 4. evaluate report for technically measure the effort of file recovery
+
+# running on windows 
+
+python file_recovery.py \\.\D: "C:\Users\muham\Documents\Recoveredfiles" --types jpg pdf zip docx png --deep-scan
+
+
+# running on linux
+
+Before we run this program on Linux, first plug your storage drive to your computer and run sudo fdisk -l to list all storage devices and their partitions.
+
+Result: 
+<img width="725" height="452" alt="image" src="https://github.com/user-attachments/assets/5770df32-410f-43cc-b7a6-4a271d46808a" />
+
+The first listing (/dev/sda) is my Kali VM's storage. The second listing (/dev/sdc) is my flash drive that I plugged into my Kali. Even if you're on another flavor of Linux, it'll work the same. 
+
+Next, navigate to the directory containing your code, create a folder to store the recovered files and run:
+
+$ sudo python3 file_recovery.py /dev/sdc /home/kali/Documents/Recovered/ --types pdf docx jpg png zip --deep-scan
+
+Notice I specified my flash drive /dev/sdc and I also specified the directory to save the recovered files. In this run, we are attempting to recover docx, pdfs, jpg, and zips.
+
+
+
